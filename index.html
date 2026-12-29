@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Clock with Theme Switch & Date</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+background-color: #d8dee4;
+font-family: Arial, sans-serif;
+transition: background-color 0.3s ease;
+}
+
+body.light-theme {
+background-color: #2b303a;
+}
+
+.container {
+width: 440px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.theme-btn {
+width: 100%;
+padding: 16px;
+font-size: 20px;
+font-weight: bold;
+color: #ffffff;
+border: none;
+border-radius: 4px;
+cursor: pointer;
+background: linear-gradient(90deg, #00e5d4 0%, #0d2626 100%);
+box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+transition: transform 0.1s ease;
+}
+
+.theme-btn:active {
+transform: scale(0.99);
+}
+
+.clock-outer {
+background-color: #232a34;
+padding: 22px;
+border-radius: 4px;
+box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+transition: background-color 0.3s ease;
+}
+
+.clock-inner {
+background-color: #0b0d10;
+padding: 22px 25px;
+border-radius: 3px;
+display: flex;
+flex-direction: column;
+align-items: center;
+transition: background-color 0.3s ease;
+}
+
+.days {
+width: 100%;
+display: flex;
+justify-content: space-between;
+margin-bottom: 14px;
+padding: 0 10px;
+font-size: 12px;
+font-weight: bold;
+letter-spacing: 1px;
+}
+
+.days span {
+color: #4a525d;
+transition: color 0.3s ease;
+}
+
+.days span.active {
+color: #ffffff;
+text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.time-display {
+display: flex;
+align-items: baseline;
+justify-content: center;
+color: #ffffff;
+font-family: 'Orbitron', monospace;
+}
+
+#time {
+font-size: 46px;
+font-weight: 700;
+letter-spacing: 3px;
+}
+
+#ampm {
+font-size: 14px;
+font-weight: 700;
+margin-left: 12px;
+font-family: Arial, sans-serif;
+color: #cccccc;
+}
+
+.date-display {
+margin-top: 14px;
+font-size: 15px;
+font-weight: bold;
+letter-spacing: 2px;
+color: #00e5d4;
+transition: color 0.3s ease;
+}
+
+body.light-theme .clock-outer {
+background-color: #e4e7eb;
+}
+
+body.light-theme .clock-inner {
+background-color: #ffffff;
+}
+
+body.light-theme .days span {
+color: #b0b7c0;
+}
+
+body.light-theme .days span.active {
+color: #111111;
+text-shadow: none;
+}
+
+body.light-theme .time-display,
+body.light-theme #ampm {
+color: #111111;
+}
+
+body.light-theme .date-display {
+color: #00897b;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<button class="theme-btn" id="themeBtn">Switch Theme</button>
+
+<div class="clock-outer">
+<div class="clock-inner">
+<div class="days" id="days">
+<span data-day="1">MON</span>
+<span data-day="2">TUE</span>
+<span data-day="3">WED</span>
+<span data-day="4">THU</span>
+<span data-day="5">FRI</span>
+<span data-day="6">SAT</span>
+<span data-day="0">SUN</span>
+</div>
+
+<div class="time-display">
+<span id="time">12:00:00</span>
+<span id="ampm">AM</span>
+</div>
+
+<div class="date-display" id="date">2026/12/10</div>
+</div>
+</div>
+</div>
+
+<script>
+const themeBtn = document.querySelector("#themeBtn");
+const daySpans = document.querySelectorAll("#days span");
+const timeEl = document.querySelector("#time");
+const ampmEl = document.querySelector("#ampm");
+const dateEl = document.querySelector("#date");
+
+function updateClock() {
+const now = new Date();
+
+const currentDay = now.getDay();
+daySpans.forEach((span) => {
+if (parseInt(span.getAttribute("data-day")) === currentDay) {
+span.classList.add("active");
+} else {
+span.classList.remove("active");
+}
+});
+
+let hours = now.getHours();
+const minutes = String(now.getMinutes()).padStart(2, "0");
+const seconds = String(now.getSeconds()).padStart(2, "0");
+const ampm = hours >= 12 ? "PM" : "AM";
+
+hours = hours % 12;
+hours = hours ? hours : 12;
+const formattedHours = String(hours).padStart(2, "0");
+
+timeEl.textContent = `${formattedHours}:${minutes}:${seconds}`;
+ampmEl.textContent = ampm;
+
+const year = now.getFullYear();
+const month = String(now.getMonth() + 1).padStart(2, "0");
+const day = String(now.getDate()).padStart(2, "0");
+
+dateEl.textContent = `${year}/${month}/${day}`;
+}
+
+themeBtn.addEventListener("click", () => {
+document.body.classList.toggle("light-theme");
+});
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
